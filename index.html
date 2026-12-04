@@ -3,524 +3,509 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Волшебный венок — Сюрприз для тебя</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Новогодний венок сюрпризов</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-cream: #f6f2e9;
-            --forest-green: #233d29;
-            --terracotta: #c87d4b;
-            --soft-pink: #e5b7b0;
+        /* Базовый сброс и тёплая палитра */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            background-color: var(--bg-cream);
-            color: var(--forest-green);
-            font-family: 'Montserrat', sans-serif;
+            background-color: #F7F3EB;
+            color: #233D29;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100vh;
-            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px 36px;
+            position: relative;
         }
 
-        .font-serif-title {
-            font-family: 'Cormorant Garamond', serif;
+        /* Кнопка сброса в правом верхнем углу */
+        .reset-btn {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(35, 61, 41, 0.18);
+            color: #233D29;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 7px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: background-color 0.2s ease, transform 0.15s ease;
         }
 
-        /* Контейнер для изображения венка с сохранением точных пропорций */
-        .wreath-wrapper {
+        .reset-btn:hover {
+            background: #FFFFFF;
+            border-color: #B84A39;
+            color: #B84A39;
+        }
+
+        .reset-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Шапка страницы */
+        .header {
+            text-align: center;
+            max-width: 520px;
+            margin: 26px auto 20px;
+        }
+
+        .title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(28px, 6vw, 38px);
+            font-weight: 700;
+            color: #233D29;
+            line-height: 1.15;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: clamp(13px, 3.5vw, 15px);
+            color: rgba(35, 61, 41, 0.78);
+            line-height: 1.45;
+        }
+
+        /* Главный контейнер с венком */
+        .wreath-stage {
             position: relative;
             width: 100%;
-            max-width: 560px;
+            max-width: 520px;
+            aspect-ratio: 735 / 980;
             margin: 0 auto;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(45, 58, 46, 0.12);
+            background: #F5EFE6;
         }
 
-        .wreath-image {
+        /* Декоративный SVG-силуэт на случай, если локальная картинка ещё не загружена */
+        .fallback-svg {
+            position: absolute;
+            inset: 0;
             width: 100%;
-            height: auto;
-            display: block;
-            border-radius: 1.5rem;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Изображение венка (не перехватывает клики) */
+        .wreath-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            z-index: 1;
         }
 
         /* Интерактивные зоны (бантики и апельсины) */
         .hotspot {
             position: absolute;
             transform: translate(-50%, -50%);
+            z-index: 10;
             cursor: pointer;
-            border-radius: 9999px;
+            touch-action: manipulation;
+            border: 2px dashed rgba(184, 74, 57, 0.45);
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, box-shadow 0.25s ease;
-            z-index: 10;
-            border: 2px solid transparent;
+            padding: 0;
+            transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* Мягкое мерцание для нераскрытых элементов */
-        .hotspot:not(.opened) {
-            animation: gentle-pulse 3s infinite ease-in-out;
-        }
-
-        .hotspot:not(.opened):hover,
-        .hotspot:not(.opened):focus-visible {
-            transform: translate(-50%, -50%) scale(1.08);
-            background-color: rgba(255, 250, 240, 0.35);
-            border-color: rgba(200, 125, 75, 0.75);
-            box-shadow: 0 0 18px rgba(200, 125, 75, 0.45);
+        .hotspot:not(:disabled):hover,
+        .hotspot:not(:disabled):focus-visible {
+            transform: translate(-50%, -50%) scale(1.09);
+            background: rgba(255, 248, 225, 0.36);
+            border-color: rgba(212, 163, 89, 0.9);
+            box-shadow: 0 0 18px rgba(255, 236, 179, 0.85);
             outline: none;
         }
 
-        .hotspot:not(.opened):active {
+        .hotspot:not(:disabled):active {
             transform: translate(-50%, -50%) scale(0.95);
         }
 
-        /* Состояние после открытия: больше не кликабельно */
+        /* Состояние после открытия: кнопка больше не кликабельна */
+        .hotspot:disabled,
         .hotspot.opened {
             pointer-events: none;
             cursor: default;
-            animation: none;
-            background-color: rgba(246, 242, 233, 0.45);
-            backdrop-filter: blur(1px);
+            border: none;
+            background: transparent;
+            box-shadow: none;
         }
 
-        /* Бейдж с открытым числом поверх элемента */
-        .revealed-badge {
-            width: 2.1rem;
-            height: 2.1rem;
-            border-radius: 9999px;
-            background: linear-gradient(135deg, #233d29 0%, #34573c 100%);
-            color: #f6f2e9;
-            font-family: 'Cormorant Garamond', serif;
+        /* Бейдж с выпавшим числом поверх открытого объекта */
+        .number-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #233D29;
+            color: #FFFFFF;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 20px;
             font-weight: 700;
-            font-size: 1.25rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 10px rgba(35, 61, 41, 0.35), 0 0 0 2px #f6f2e9;
-            animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            border: 2px solid #F7F3EB;
+            box-shadow: 0 4px 10px rgba(35, 61, 41, 0.35);
+            animation: badgePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        @media (min-width: 640px) {
-            .revealed-badge {
-                width: 2.4rem;
-                height: 2.4rem;
-                font-size: 1.4rem;
-            }
-        }
-
-        @keyframes gentle-pulse {
-            0%, 100% {
-                box-shadow: 0 0 0 0 rgba(200, 125, 75, 0);
-            }
-            50% {
-                box-shadow: 0 0 14px 2px rgba(200, 125, 75, 0.28);
-            }
-        }
-
-        @keyframes pop-in {
+        @keyframes badgePop {
             0% {
-                transform: scale(0.2) rotate(-15deg);
+                transform: scale(0.3);
                 opacity: 0;
             }
             100% {
-                transform: scale(1) rotate(0deg);
+                transform: scale(1);
                 opacity: 1;
             }
         }
 
-        /* Модальное окно */
-        .modal-backdrop {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
+        /* Затемнение фона и поп-ап окно */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(28, 41, 31, 0.55);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
 
-        .modal-backdrop.active {
-            opacity: 1;
-            pointer-events: auto;
+        .modal-overlay.open {
+            display: flex;
+            animation: fadeIn 0.22s ease forwards;
         }
 
         .modal-card {
-            transform: scale(0.9) translateY(15px);
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: #F7F3EB;
+            border: 2px solid rgba(184, 74, 57, 0.3);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 340px;
+            padding: 28px 24px 24px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(24, 36, 27, 0.28);
+            animation: cardSlideUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        .modal-backdrop.active .modal-card {
-            transform: scale(1) translateY(0);
+        .modal-icon {
+            font-size: 46px;
+            line-height: 1;
+            margin-bottom: 10px;
         }
 
-        /* Падающие снежинки / искры на фоне */
-        .sparkle {
-            position: fixed;
-            pointer-events: none;
-            color: #c87d4b;
-            opacity: 0.25;
-            z-index: 0;
-            animation: float-slow 8s infinite ease-in-out;
+        .modal-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #233D29;
+            margin-bottom: 20px;
         }
 
-        @keyframes float-slow {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-12px) rotate(10deg); }
+        .modal-circle {
+            width: 108px;
+            height: 108px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #233D29, #33573B);
+            border: 4px solid #E5B7B0;
+            box-shadow: 0 10px 22px rgba(35, 61, 41, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-number {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 62px;
+            font-weight: 700;
+            color: #F7F3EB;
+            line-height: 1;
+            padding-bottom: 4px;
+        }
+
+        .modal-close-btn {
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 14px;
+            background-color: #B84A39;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .modal-close-btn:hover {
+            background-color: #9F3D2E;
+        }
+
+        .modal-close-btn:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-between py-6 px-4 sm:py-8">
+<body>
 
-    <!-- Декоративные фоновые звёздочки -->
-    <div class="sparkle top-8 left-6 text-2xl">✦</div>
-    <div class="sparkle top-20 right-8 text-xl" style="animation-delay: 2s;">✧</div>
-    <div class="sparkle bottom-16 left-10 text-xl" style="animation-delay: 4s;">✦</div>
-    <div class="sparkle bottom-24 right-6 text-2xl" style="animation-delay: 1s;">✧</div>
+    <!-- Кнопка сброса прогресса -->
+    <button type="button" id="reset-btn" class="reset-btn">Сбросить</button>
 
-    <!-- Шапка -->
-    <header class="text-center max-w-lg mx-auto mb-4 z-10">
-        <p class="text-xs uppercase tracking-[0.2em] text-[#c87d4b] font-semibold mb-1">Для самого любимого</p>
-        <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-[#233d29] leading-tight">
-            Волшебный венок сюрпризов
-        </h1>
-        <p class="text-sm sm:text-base text-[#233d29]/80 mt-2">
-            Нажимай на бантики и дольки апельсина на венке, чтобы открыть своё число
-        </p>
-
-        <!-- Счётчик прогресса -->
-        <div class="mt-4 inline-flex items-center gap-3 bg-white/75 backdrop-blur-sm px-5 py-2 rounded-full border border-[#233d29]/15 shadow-sm">
-            <span class="text-sm font-medium text-[#233d29]">Открыто:</span>
-            <span id="progress-text" class="font-serif-title text-xl font-bold text-[#c87d4b]">0 из 9</span>
-        </div>
+    <!-- Заголовок и подсказка -->
+    <header class="header">
+        <h1 class="title">Новогодний венок сюрпризов</h1>
+        <p class="subtitle">Нажми на любой бантик или дольку апельсина, чтобы открыть число</p>
     </header>
 
-    <!-- Основная область с венком -->
-    <main class="w-full max-w-xl mx-auto my-auto z-10">
-        <div class="wreath-wrapper shadow-sm rounded-3xl" id="wreath-container">
-            <!-- Иллюстрация рождественского венка -->
-            <img
-                src="5619fb225c08fb87793e512883e4c4ee.jpg"
-                alt="Рождественский венок с бантиками и апельсинами"
-                class="wreath-image"
-                id="wreath-img"
-                onerror="this.onerror=null; this.src='https://placehold.co/736x940/f6f2e9/233d29?text=Рождественский+Венок';"
-            >
-            <!-- Интерактивные точки будут добавлены через JavaScript -->
-        </div>
+    <!-- Контейнер с венком и интерактивными кнопками -->
+    <main class="wreath-stage" id="wreath-stage">
+        <!-- Лёгкий фоновый силуэт, виден только если картинка не загружена -->
+        <svg class="fallback-svg" viewBox="0 0 735 980" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="367.5" cy="490" r="245" stroke="#233D29" stroke-opacity="0.14" stroke-width="88" stroke-dasharray="18 10"/>
+            <circle cx="367.5" cy="490" r="245" stroke="#3B5E42" stroke-opacity="0.1" stroke-width="52"/>
+            <text x="367.5" y="495" text-anchor="middle" fill="#233D29" fill-opacity="0.35" font-family="Georgia, serif" font-size="24">
+                Рождественский венок
+            </text>
+        </svg>
 
-        <!-- Блок поздравления после открытия всех 9 элементов -->
-        <div id="completion-banner" class="hidden mt-6 bg-white/90 backdrop-blur-md border border-[#c87d4b]/40 rounded-2xl p-5 text-center shadow-md max-w-md mx-auto transition-all">
-            <div class="text-2xl mb-1">🎄✨🎁</div>
-            <h2 class="font-serif-title text-2xl font-bold text-[#233d29]">Все числа открыты!</h2>
-            <p class="text-sm text-[#233d29]/80 mt-1 mb-3">
-                Ты нашёл все 9 сюрпризов на нашем рождественском венке. С любовью!
-            </p>
-            <div id="opened-summary" class="flex flex-wrap justify-center gap-2"></div>
-        </div>
+        <!-- Основная иллюстрация венка -->
+        <img
+            src="5619fb225c08fb87793e512883e4c4ee.jpg"
+            alt="Рождественский венок"
+            class="wreath-img"
+            onerror="this.style.opacity='0'"
+        >
+        <!-- Кнопки .hotspot будут добавлены скриптом ниже -->
     </main>
 
-    <!-- Подвал с кнопкой сброса -->
-    <footer class="mt-6 text-center z-10">
-        <button
-            id="reset-btn"
-            type="button"
-            class="text-xs sm:text-sm text-[#233d29]/60 hover:text-[#c87d4b] underline underline-offset-4 transition-colors px-4 py-2 rounded-lg"
-        >
-            Перемешать числа и начать заново
-        </button>
-    </footer>
-
-    <!-- Поп-ап модальное окно с числом -->
-    <div id="number-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#233d29]/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-card relative w-full max-w-sm bg-[#f6f2e9] border-2 border-[#c87d4b]/40 rounded-3xl p-7 text-center shadow-2xl">
-            <!-- Декоративная рамка внутри -->
-            <div class="border border-[#233d29]/15 rounded-2xl p-5 bg-white/60">
-                <div id="modal-icon" class="text-4xl mb-2">🎀</div>
-                <p id="modal-subtitle" class="text-xs uppercase tracking-widest text-[#c87d4b] font-semibold">
-                    Ты открыл
-                </p>
-                <h3 id="modal-title" class="font-serif-title text-2xl font-bold text-[#233d29] mt-0.5 mb-5">
-                    Большой бантик
-                </h3>
-
-                <!-- Круглый медальон с выпавшим числом -->
-                <div class="mx-auto w-28 h-28 rounded-full bg-gradient-to-br from-[#233d29] to-[#365a3e] flex items-center justify-center shadow-lg border-4 border-[#e5b7b0]/70 mb-6">
-                    <span id="modal-number" class="font-serif-title text-6xl font-bold text-[#f6f2e9] leading-none pb-1">
-                        7
-                    </span>
-                </div>
-
-                <button
-                    id="close-modal-btn"
-                    type="button"
-                    class="w-full py-3 px-6 rounded-xl bg-[#c87d4b] hover:bg-[#b56d3d] active:scale-98 text-white font-medium text-sm tracking-wide shadow-md transition-all cursor-pointer"
-                >
-                    Закрыть
-                </button>
+    <!-- Поп-ап с открытым числом -->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div class="modal-icon" id="modal-icon">🎀</div>
+            <h2 class="modal-title" id="modal-title">Большой праздничный бант</h2>
+            <div class="modal-circle">
+                <span class="modal-number" id="modal-number">1</span>
             </div>
+            <button type="button" class="modal-close-btn" id="modal-close-btn">Закрыть</button>
         </div>
     </div>
 
     <script>
-        /**
-         * Конфигурация 9 интерактивных объектов на иллюстрации венка:
-         * 1 большой бантик, 3 маленьких бантика и 5 долек апельсина.
-         * Координаты (x, y) и размеры (w, h) заданы в процентах от размеров изображения.
-         */
-        const WREATH_ITEMS = [
-            {
-                id: 'big-bow',
-                label: 'Большой праздничный бантик',
-                shortLabel: 'Большой бант',
-                icon: '🎀',
-                x: 50.0,
-                y: 20.5,
-                w: 38,
-                h: 21
-            },
-            {
-                id: 'small-bow-left',
-                label: 'Маленький бантик слева',
-                shortLabel: 'Бантик',
-                icon: '🎀',
-                x: 19.5,
-                y: 35.5,
-                w: 15,
-                h: 11
-            },
-            {
-                id: 'small-bow-right',
-                label: 'Маленький бантик справа',
-                shortLabel: 'Бантик',
-                icon: '🎀',
-                x: 77.0,
-                y: 35.5,
-                w: 15,
-                h: 11
-            },
-            {
-                id: 'small-bow-bottom',
-                label: 'Маленький бантик внизу',
-                shortLabel: 'Бантик',
-                icon: '🎀',
-                x: 68.0,
-                y: 73.5,
-                w: 15,
-                h: 11
-            },
-            {
-                id: 'orange-top',
-                label: 'Ароматная долька апельсина',
-                shortLabel: 'Апельсин',
-                icon: '🍊',
-                x: 52.8,
-        // Состояние игры и ключ для сохранения в браузере
-        const STORAGE_KEY = 'festive_wreath_surprise_v1';
-        let assignedNumbers = {};
-        let openedItems = new Set();
+        (function () {
+            const STORAGE_KEY = 'wreath_gift_v3';
 
-        // Элементы DOM
-        const wreathContainer = document.getElementById('wreath-container');
-// ... existing code ... -->
-        /**
-         * Сохранение текущего прогресса в localStorage
-         */
-        function saveState() {
-            try {
-                const state = {
-                    assignedNumbers,
-                    openedItems: Array.from(openedItems)
+            // 9 интерактивных объектов с точными координатами в процентах
+            const ITEMS = [
+                { id: 'bow-big', left: 48, top: 21, width: 28, height: 18, name: 'Большой праздничный бант', icon: '🎀' },
+                { id: 'bow-left', left: 21.5, top: 35, width: 13, height: 11, name: 'Маленький бантик', icon: '🎀' },
+                { id: 'bow-right', left: 75, top: 34.5, width: 13, height: 11, name: 'Маленький бантик', icon: '🎀' },
+                { id: 'bow-bottom', left: 67.5, top: 73.5, width: 13, height: 11, name: 'Маленький бантик', icon: '🎀' },
+                { id: 'orange-top', left: 49.5, top: 29.5, width: 10.5, height: 8, name: 'Долька апельсина', icon: '🍊' },
+                { id: 'orange-left-mid', left: 17.5, top: 61, width: 10.5, height: 8, name: 'Долька апельсина', icon: '🍊' },
+                { id: 'orange-left-bot', left: 35, top: 75.5, width: 10.5, height: 8, name: 'Долька апельсина', icon: '🍊' },
+                { id: 'orange-right-top', left: 82.5, top: 45, width: 10.5, height: 8, name: 'Долька апельсина', icon: '🍊' },
+                { id: 'orange-right-bot', left: 81.5, top: 58.5, width: 10.5, height: 8, name: 'Долька апельсина', icon: '🍊' }
+            ];
+
+            const stageEl = document.getElementById('wreath-stage');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalIcon = document.getElementById('modal-icon');
+            const modalTitle = document.getElementById('modal-title');
+            const modalNumber = document.getElementById('modal-number');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const resetBtn = document.getElementById('reset-btn');
+
+            let state = {
+                numbers: {},
+                opened: []
+            };
+
+            // Перемешивание массива методом Фишера–Йетса
+            function shuffle(array) {
+                const arr = array.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = arr[i];
+                    arr[i] = arr[j];
+                    arr[j] = temp;
+                }
+                return arr;
+            }
+
+            // Сохранение состояния в localStorage
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // Игнорируем ошибку, если localStorage недоступен в приватном режиме
+                }
+            }
+
+            // Загрузка или инициализация нового состояния
+            function loadOrCreateState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.numbers && Array.isArray(parsed.opened)) {
+                            state = parsed;
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    // Если данные повреждены, создадим заново
+                }
+
+                const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+                const mapping = {};
+                ITEMS.forEach(function (item, idx) {
+                    mapping[item.id] = nums[idx];
+                });
+
+                state = {
+                    numbers: mapping,
+                    opened: []
                 };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.warn('Не удалось сохранить прогресс в localStorage', e);
-            }
-        }
-
-        /**
-         * Загрузка сохранённого прогресса из localStorage
-         */
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return false;
-                const parsed = JSON.parse(raw);
-                if (parsed && parsed.assignedNumbers && Array.isArray(parsed.openedItems)) {
-                    assignedNumbers = parsed.assignedNumbers;
-                    openedItems = new Set(parsed.openedItems);
-                    return true;
-                }
-            } catch (e) {
-                console.warn('Не удалось загрузить прогресс из localStorage', e);
-            }
-            return false;
-        }
-
-        /**
-         * Отрисовка интерактивных областей поверх картинки
-         */
-        function renderHotspots() {
-            // Удаляем старые хотспоты, если они есть
-            document.querySelectorAll('.hotspot').forEach(el => el.remove());
-
-            // Создаём интерактивные области поверх картинки
-            WREATH_ITEMS.forEach(item => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.id = `hotspot-${item.id}`;
-                btn.className = 'hotspot';
-                btn.setAttribute('aria-label', item.label);
-
-                btn.style.left = `${item.x}%`;
-                btn.style.top = `${item.y}%`;
-                btn.style.width = `${item.w}%`;
-                btn.style.height = `${item.h}%`;
-
-                // Если элемент уже был открыт ранее, сразу блокируем его и показываем бейдж
-                if (openedItems.has(item.id)) {
-                    btn.classList.add('opened');
-                    btn.disabled = true;
-                    btn.setAttribute('aria-disabled', 'true');
-
-                    const badge = document.createElement('span');
-                    badge.className = 'revealed-badge';
-                    badge.textContent = assignedNumbers[item.id];
-                    btn.appendChild(badge);
-                } else {
-                    btn.title = 'Нажми, чтобы открыть число';
-                    btn.addEventListener('click', () => handleItemClick(item));
-                }
-
-                wreathContainer.appendChild(btn);
-            });
-
-            updateProgressUI();
-
-            if (openedItems.size === WREATH_ITEMS.length) {
-                showCompletionSummary();
-            } else {
-                completionBanner.classList.add('hidden');
-            }
-        }
-
-        /**
-         * Инициализация или перезапуск игры
-         */
-        function initGame(forceReset = false) {
-            if (!forceReset && loadState()) {
-                renderHotspots();
-                return;
+                saveState();
             }
 
-            openedItems.clear();
-            assignedNumbers = {};
-
-            // Случайным образом распределяем числа от 1 до 9
-            const randomNumbers = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-            WREATH_ITEMS.forEach((item, index) => {
-                assignedNumbers[item.id] = randomNumbers[index];
-            });
-
-            saveState();
-            renderHotspots();
-        }
-
-        /**
-         * Обработка нажатия на бантик или апельсин
-         */
-        function handleItemClick(item) {
-            // Защита от повторного открытия
-            if (openedItems.has(item.id)) return;
-
-            const number = assignedNumbers[item.id];
-            openedItems.add(item.id);
-            saveState();
-
-            // Делаем элемент некликабельным и отображаем его число на венке
-            const hotspotEl = document.getElementById(`hotspot-${item.id}`);
-            if (hotspotEl) {
-                hotspotEl.classList.add('opened');
-                hotspotEl.disabled = true;
-                hotspotEl.setAttribute('aria-disabled', 'true');
-                hotspotEl.removeAttribute('title');
+            // Отрисовка бейджа с числом внутри открытой кнопки
+            function markButtonOpened(btn, num) {
+                btn.disabled = true;
+                btn.classList.add('opened');
+                btn.innerHTML = '';
 
                 const badge = document.createElement('span');
-                badge.className = 'revealed-badge';
-                badge.textContent = number;
-                hotspotEl.appendChild(badge);
+                badge.className = 'number-badge';
+                badge.textContent = String(num);
+                btn.appendChild(badge);
             }
 
-            // Обновляем счётчик
-            updateProgressUI();
-
-            // Показываем поп-ап окно с числом
-            openModal(item, number);
-        }
-
-        /**
-         * Открытие модального окна
-         */
-        function openModal(item, number) {
-            modalIcon.textContent = item.icon;
-            modalTitle.textContent = item.label;
-            modalNumber.textContent = number;
-            modal.classList.add('active');
-            closeModalBtn.focus();
-        }
-
-        /**
-         * Закрытие модального окна
-         */
-        function closeModal() {
-            modal.classList.remove('active');
-
-            // Если открыты все 9 элементов, показываем финальное поздравление
-            if (openedItems.size === WREATH_ITEMS.length) {
-                showCompletionSummary();
+            // Открытие модального окна
+            function openModal(item, num) {
+                modalIcon.textContent = item.icon;
+                modalTitle.textContent = item.name;
+                modalNumber.textContent = String(num);
+                modalOverlay.classList.add('open');
+                modalCloseBtn.focus();
             }
-        }
 
-        /**
-         * Обновление счётчика открытых элементов
-         */
-        function updateProgressUI() {
-            progressText.textContent = `${openedItems.size} из ${WREATH_ITEMS.length}`;
-        }
+            // Закрытие модального окна
+            function closeModal() {
+                modalOverlay.classList.remove('open');
+            }
 
-        /**
-         * Отображение итогового списка всех 9 открытых чисел
-         */
-        function showCompletionSummary() {
-            openedSummary.innerHTML = '';
-            WREATH_ITEMS.forEach(item => {
-                const num = assignedNumbers[item.id];
-                const pill = document.createElement('span');
-                pill.className = 'inline-flex items-center gap-1.5 bg-[#f6f2e9] border border-[#233d29]/20 px-3 py-1 rounded-full text-xs font-medium text-[#233d29]';
-                pill.innerHTML = `<span>${item.icon}</span> <span>${item.shortLabel}:</span> <strong class="text-[#c87d4b] font-bold">${num}</strong>`;
-                openedSummary.appendChild(pill);
+            // Отрисовка всех 9 кнопок на венке
+            function renderHotspots() {
+                const oldButtons = stageEl.querySelectorAll('.hotspot');
+                oldButtons.forEach(function (btn) {
+                    btn.remove();
+                });
+
+                ITEMS.forEach(function (item) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'hotspot';
+                    btn.setAttribute('aria-label', item.name);
+
+                    btn.style.left = item.left + '%';
+                    btn.style.top = item.top + '%';
+                    btn.style.width = item.width + '%';
+                    btn.style.height = item.height + '%';
+
+                    const assignedNum = state.numbers[item.id];
+                    const isAlreadyOpened = state.opened.indexOf(item.id) !== -1;
+
+                    if (isAlreadyOpened) {
+                        markButtonOpened(btn, assignedNum);
+                    } else {
+                        btn.addEventListener('click', function () {
+                            if (state.opened.indexOf(item.id) !== -1) {
+                                return;
+                            }
+                            state.opened.push(item.id);
+                            saveState();
+                            markButtonOpened(btn, assignedNum);
+                            openModal(item, assignedNum);
+                        });
+                    }
+
+                    stageEl.appendChild(btn);
+                });
+            }
+
+            // Закрытие поп-апа по кнопке, клику мимо карточки или клавише Escape
+            modalCloseBtn.addEventListener('click', closeModal);
+
+            modalOverlay.addEventListener('click', function (event) {
+                if (event.target === modalOverlay) {
+                    closeModal();
+                }
             });
-            completionBanner.classList.remove('hidden');
-        }
 
-        // События закрытия модального окна
-        closeModalBtn.addEventListener('click', closeModal);
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && modalOverlay.classList.contains('open')) {
+                    closeModal();
+                }
+            });
+
+            // Сброс прогресса
+            resetBtn.addEventListener('click', function () {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (e) {}
                 closeModal();
-            }
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal.classList.contains('active')) {
-                closeModal();
-            }
-        });
+                loadOrCreateState();
+                renderHotspots();
+            });
 
-        // Кнопка сброса
-        resetBtn.addEventListener('click', () => {
-            initGame(true);
-        });
-
-        // Запуск при загрузке страницы
-        window.addEventListener('DOMContentLoaded', () => initGame(false));
+            // Старт приложения
+            loadOrCreateState();
+            renderHotspots();
+        })();
     </script>
 </body>
 </html>
