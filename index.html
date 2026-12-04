@@ -23,59 +23,72 @@
       padding: 16px;
     }
 
-    .wreath-wrapper {
+    /* Контейнер венка с железобетонными пропорциями через padding-top */
+    .wreath-stage {
       position: relative;
       width: 100%;
-      max-width: 520px;
-      aspect-ratio: 736 / 981;
-      border-radius: 16px;
+      max-width: 500px;
+      border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 12px 32px rgba(45, 36, 26, 0.12);
-      background-color: #f6f2eb;
+      background-color: #f5efe6;
+      box-shadow: 0 12px 32px rgba(45, 36, 26, 0.14);
+    }
+
+    .wreath-ratio {
+      position: relative;
+      width: 100%;
+      padding-top: 133.28%; /* Точное соотношение 736x981 */
     }
 
     .wreath-img {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
       pointer-events: none;
       user-select: none;
       z-index: 1;
     }
 
-    .hotspot {
+    /* Кликабельные зоны поверх бантиков и апельсинов */
+    .spot-btn {
       position: absolute;
-      z-index: 20;
+      z-index: 10;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.45);
-      background: rgba(255, 248, 231, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      background-color: rgba(255, 248, 231, 0.18);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
       padding: 0;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .hotspot:hover:not(:disabled) {
-      transform: translate(-50%, -50%) scale(1.08);
-      background: rgba(255, 248, 231, 0.35);
-      box-shadow: 0 0 16px rgba(255, 240, 200, 0.8);
+    .spot-btn:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.1);
+      background-color: rgba(255, 248, 231, 0.42);
+      box-shadow: 0 0 18px rgba(255, 240, 200, 0.9);
     }
 
-    .hotspot:disabled {
+    .spot-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .spot-btn:disabled {
       cursor: default;
       pointer-events: none;
-      background: rgba(255, 251, 242, 0.9);
+      background-color: rgba(255, 251, 242, 0.94);
       border: 2px solid #b58d58;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    .hotspot-badge {
-      font-size: clamp(14px, 3.5vw, 20px);
+    .spot-number {
+      font-size: clamp(15px, 3.8vw, 22px);
       font-weight: bold;
       color: #5c3d24;
       line-height: 1;
@@ -83,7 +96,7 @@
 
     .reset-btn {
       margin-top: 16px;
-      padding: 8px 16px;
+      padding: 8px 18px;
       font-size: 13px;
       font-family: inherit;
       color: #7c6855;
@@ -99,12 +112,15 @@
       color: #4a3a2c;
     }
 
-    /* Поп-ап с конвертом */
-    .modal-overlay {
+    /* Затемнение и поп-ап окно */
+    .popup-backdrop {
       position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(32, 24, 18, 0.65);
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 999;
+      background-color: rgba(28, 20, 14, 0.68);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -112,9 +128,9 @@
       padding: 20px;
     }
 
-    .modal-overlay.active {
+    .popup-backdrop.open {
       display: flex;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.22s ease;
     }
 
     @keyframes fadeIn {
@@ -122,19 +138,19 @@
       to { opacity: 1; }
     }
 
-    .modal-content {
+    .popup-card {
+      width: 100%;
+      max-width: 340px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 100%;
-      max-width: 380px;
-      animation: popUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: scaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    @keyframes popUp {
+    @keyframes scaleIn {
       from {
         opacity: 0;
-        transform: scale(0.9) translateY(12px);
+        transform: scale(0.88) translateY(14px);
       }
       to {
         opacity: 1;
@@ -142,44 +158,47 @@
       }
     }
 
-    .envelope-box {
+    /* Конверт с письмом */
+    .mail-frame {
       position: relative;
       width: 100%;
-      aspect-ratio: 736 / 1308;
-      max-height: 72vh;
-      border-radius: 18px;
+      padding-top: 135%;
+      border-radius: 20px;
       overflow: hidden;
       background-color: #ffffff;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
     }
 
-    .envelope-img {
+    .mail-img {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
       pointer-events: none;
       user-select: none;
     }
 
-    /* Позиция цифры внутри открытого письма */
-    .letter-number {
+    .mail-digit {
       position: absolute;
-      top: 45%;
+      top: 44%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: clamp(46px, 12vw, 68px);
+      font-size: clamp(52px, 14vw, 76px);
       font-weight: bold;
       color: #6b4b2a;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
       line-height: 1;
       pointer-events: none;
       user-select: none;
+      z-index: 5;
     }
 
-    .close-btn {
+    .close-popup-btn {
       margin-top: 16px;
-      padding: 12px 36px;
+      padding: 12px 38px;
       font-size: 16px;
       font-family: inherit;
       font-weight: bold;
@@ -188,74 +207,179 @@
       border: none;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
       transition: background-color 0.2s, transform 0.15s;
     }
 
-    .close-btn:hover {
+    .close-popup-btn:hover {
       background-color: #734f2c;
       transform: translateY(-1px);
     }
 
-    .close-btn:active {
+    .close-popup-btn:active {
       transform: translateY(0);
     }
   </style>
 </head>
 <body>
 
-  <div class="wreath-wrapper" id="wreathContainer">
-    <img
-      src="5619fb225c08fb87793e512883e4c4ee.jpg"
-      alt="Новогодний венок"
-      class="wreath-img"
-    >
+  <div class="wreath-stage">
+    <div class="wreath-ratio" id="wreathBoard">
+      <img
+        src="5619fb225c08fb87793e512883e4c4ee.jpg"
+        alt="Рождественский венок"
+        class="wreath-img"
+      >
+    </div>
   </div>
 
   <button type="button" class="reset-btn" id="resetBtn">Сбросить</button>
 
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-content">
-      <div class="envelope-box">
-        <img src="mail.jpg" alt="Письмо" class="envelope-img">
-        <div class="letter-number" id="letterNumber"></div>
+  <div class="popup-backdrop" id="popupBackdrop">
+    <div class="popup-card">
+      <div class="mail-frame">
+        <img src="mail.jpg" alt="Письмо" class="mail-img">
+        <div class="mail-digit" id="popupDigit"></div>
       </div>
-      <button type="button" class="close-btn" id="closeBtn">Закрыть</button>
+      <button type="button" class="close-popup-btn" id="closePopupBtn">Закрыть</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'wreath_advent_v3';
+    (function () {
+      const STORAGE_KEY = 'wreath_gift_state_v4';
 
-    // Координаты (в %) всех 9 элементов на венке
-    const SPOTS = [
-      { id: 'big-bow',    top: 20.5, left: 49.5, size: 17 }, // Большой бант
-      { id: 'bow-left',   top: 34.5, left: 21.5, size: 11 }, // Маленький бантик слева
-      { id: 'bow-right',  top: 34.0, left: 76.5, size: 11 }, // Маленький бантик справа
-      { id: 'bow-bottom', top: 73.5, left: 68.5, size: 11 }, // Маленький бантик снизу
-      { id: 'orange-1',   top: 28.0, left: 50.5, size: 9.5 }, // Апельсин сверху под бантом
-      { id: 'orange-2',   top: 46.5, left: 83.5, size: 9.5 }, // Апельсин справа сверху
-      { id: 'orange-3',   top: 63.0, left: 83.0, size: 9.5 }, // Апельсин справа снизу
-      { id: 'orange-4',   top: 76.5, left: 37.5, size: 9.5 }, // Апельсин снизу слева
-      { id: 'orange-5',   top: 60.5, left: 19.5, size: 9.5 }  // Апельсин слева
-    ];
+      const ITEMS = [
+        { id: 'big-bow',    top: 20.5, left: 49.5, size: 17 },
+        { id: 'bow-left',   top: 34.5, left: 21.5, size: 11.5 },
+        { id: 'bow-right',  top: 34.0, left: 76.5, size: 11.5 },
+        { id: 'bow-bottom', top: 73.5, left: 68.5, size: 11.5 },
+        { id: 'orange-1',   top: 28.0, left: 50.5, size: 10 },
+        { id: 'orange-2',   top: 46.5, left: 83.5, size: 10 },
+        { id: 'orange-3',   top: 63.0, left: 83.0, size: 10 },
+        { id: 'orange-4',   top: 76.5, left: 37.5, size: 10 },
+        { id: 'orange-5',   top: 60.5, left: 19.5, size: 10 }
+      ];
 
-    function shuffleNumbers() {
-      const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      for (let i = nums.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [nums[i], nums[j]] = [nums[j], nums[i]];
-      }
-      return nums;
-    }
-
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved && saved.assignments && Array.isArray(saved.opened)) {
-          return saved;
+      function createShuffledNumbers() {
+        const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
         }
-      } catch (e) {}
+        return arr;
+      }
 
-      const numbers = shuffleNumbers();
-      const assignments = {};
+      function getInitialState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.map && Array.isArray(parsed.opened)) {
+              return parsed;
+            }
+          }
+        } catch (err) {}
+
+        const nums = createShuffledNumbers();
+        const map = {};
+        ITEMS.forEach(function (item, idx) {
+          map[item.id] = nums[idx];
+        });
+
+        const fresh = { map: map, opened: [] };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        } catch (err) {}
+        return fresh;
+      }
+
+      let state = getInitialState();
+
+      const board = document.getElementById('wreathBoard');
+      const backdrop = document.getElementById('popupBackdrop');
+      const digitEl = document.getElementById('popupDigit');
+      const closeBtn = document.getElementById('closePopupBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function renderButtons() {
+        const oldButtons = board.querySelectorAll('.spot-btn');
+        oldButtons.forEach(function (el) {
+          el.remove();
+        });
+
+        ITEMS.forEach(function (item) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'spot-btn';
+          btn.style.top = item.top + '%';
+          btn.style.left = item.left + '%';
+          btn.style.width = item.size + '%';
+          btn.style.paddingTop = item.size + '%';
+
+          const isOpened = state.opened.indexOf(item.id) !== -1;
+          const number = state.map[item.id];
+
+          if (isOpened) {
+            btn.disabled = true;
+            const span = document.createElement('span');
+            span.className = 'spot-number';
+            span.style.position = 'absolute';
+            span.style.top = '50%';
+            span.style.left = '50%';
+            span.style.transform = 'translate(-50%, -50%)';
+            span.textContent = String(number);
+            btn.appendChild(span);
+          } else {
+            btn.onclick = function () {
+              openItem(item.id);
+            };
+          }
+
+          board.appendChild(btn);
+        });
+      }
+
+      function openItem(id) {
+        if (state.opened.indexOf(id) !== -1) return;
+
+        state.opened.push(id);
+        saveState();
+        renderButtons();
+
+        digitEl.textContent = String(state.map[id]);
+        backdrop.classList.add('open');
+      }
+
+      function closePopup() {
+        backdrop.classList.remove('open');
+      }
+
+      closeBtn.onclick = closePopup;
+      backdrop.onclick = function (e) {
+        if (e.target === backdrop) {
+          closePopup();
+        }
+      };
+
+      resetBtn.onclick = function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {}
+        state = getInitialState();
+        renderButtons();
+      };
+
+      renderButtons();
+    })();
+  </script>
+</body>
+</html>
